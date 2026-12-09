@@ -388,9 +388,26 @@ a { color: inherit; text-decoration: none; }
   transition: transform 0.65s var(--ease), opacity 0.55s ease, box-shadow 0.3s ease, background 0.35s ease;
 }
 
-body.is-entered .navbar {
+body.is-entered .navbar,
+body:not(:has(#entranceOverlay)) .navbar {
   transform: translateY(0);
   opacity: 1;
+}
+
+/* Shared Hero Entrance Animation */
+.hero-anim {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+body.is-entered .hero-anim,
+body:not(:has(#entranceOverlay)) .hero-anim {
+  animation: heroIn 0.8s var(--ease-spring) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes heroIn {
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .navbar.is-scrolled {
@@ -1234,8 +1251,55 @@ textarea,
    SUBPAGES — SHARED COMPONENTS & DEDICATED LAYOUTS
    ========================================================= */
 .subpage-hero {
-  padding: clamp(7rem, 11vw, 9.5rem) 0 clamp(2.5rem, 5vw, 4rem);
+  padding: clamp(5.5rem, 8.5vw, 7.5rem) 0 clamp(2.5rem, 5vw, 4rem);
   position: relative;
+}
+
+.subpage-hero-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  align-items: center;
+  gap: clamp(2rem, 4vw, 3.5rem);
+}
+
+.subpage-hero-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.subpage-hero-img-card {
+  width: min(320px, 100%);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transition: transform 0.35s var(--ease);
+}
+
+.subpage-hero-img-card:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+
+.subpage-hero-img-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 34px rgba(74, 42, 24, 0.16));
+}
+
+@media (max-width: 980px) {
+  .subpage-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .subpage-hero-visual {
+    justify-content: flex-start;
+  }
+  .subpage-hero-img-card {
+    width: min(260px, 100%);
+  }
 }
 
 .breadcrumb {
