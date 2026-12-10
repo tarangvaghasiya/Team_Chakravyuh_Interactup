@@ -77,17 +77,17 @@
 
 /* Right-Side Member Pass Card */
 .member-pass-card {
-  background: linear-gradient(135deg, #5b21b6 0%, #be123c 55%, #ea580c 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, #12151c 0%, #1e2433 60%, #3a3122 100%) !important;
+  border: 1px solid rgba(212, 175, 106, 0.34);
   border-radius: var(--radius-lg);
   padding: 1.75rem;
-  color: #ffffff;
-  box-shadow: 0 24px 56px rgba(109, 40, 217, 0.28);
+  color: #f4f1ea;
+  box-shadow: 0 24px 56px rgba(17, 24, 39, 0.24);
 }
 
 [data-theme="dark"] .member-pass-card {
-  background: linear-gradient(135deg, #3b0764 0%, #881337 58%, #0e7490 100%) !important;
-  border-color: rgba(251, 113, 133, 0.28);
+  background: linear-gradient(135deg, #10131a 0%, #181d29 60%, #2d2518 100%) !important;
+  border-color: rgba(212, 175, 106, 0.36);
 }
 
 .member-pass-top {
@@ -102,10 +102,10 @@
   width: 78px;
   height: 78px;
   border-radius: 20px;
-  background: #ffffff;
-  color: #6d28d9;
-  border: 2.5px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 12px 26px rgba(28, 16, 43, 0.28);
+  background: #f8f7f4;
+  color: #12151c;
+  border: 2.5px solid rgba(212, 175, 106, 0.72);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
   display: grid;
   place-items: center;
   font-family: var(--font-display);
@@ -129,7 +129,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #fde68a;
+  color: #e6c88c;
   margin-bottom: 0.15rem;
 }
 
@@ -173,7 +173,7 @@
   height: 100%;
   width: 68%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #fda4af 0%, #fde68a 100%);
+  background: linear-gradient(90deg, #c59b52 0%, #f0d8a4 100%);
 }
 
 .pass-stats-grid {
