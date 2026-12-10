@@ -167,32 +167,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }, { passive: true });
 
     const lightPalette = {
-      dots: ["107, 62, 38", "156, 107, 67", "198, 156, 114"],
-      bubbleFill: ["255, 253, 249", "245, 232, 217", "232, 206, 179"],
-      bubbleStroke: ["135, 88, 56", "166, 117, 75", "107, 62, 38"],
+      dots: ["79, 70, 229", "2, 132, 199", "13, 148, 136"],
+      bubbleFill: ["255, 255, 255", "238, 242, 255", "224, 242, 254"],
+      bubbleStroke: ["79, 70, 229", "2, 132, 199", "13, 148, 136"],
       petalColors: [
-        ["248, 234, 218", "215, 184, 153"],
-        ["236, 204, 174", "184, 134, 92"],
-        ["255, 249, 242", "226, 196, 166"],
-        ["218, 176, 139", "146, 98, 62"]
+        ["224, 231, 255", "165, 180, 252"],
+        ["224, 242, 254", "125, 211, 252"],
+        ["204, 251, 241", "94, 234, 212"],
+        ["237, 233, 254", "196, 181, 253"]
       ],
-      petalVein: "135, 88, 56",
-      line: "156, 107, 67",
-      maxLineAlpha: 0.14
+      petalVein: "67, 56, 202",
+      line: "79, 70, 229",
+      maxLineAlpha: 0.13
     };
 
     const darkPalette = {
-      dots: ["217, 155, 102", "239, 200, 154", "176, 116, 73"],
-      bubbleFill: ["36, 22, 14", "46, 29, 19", "28, 17, 11"],
-      bubbleStroke: ["217, 155, 102", "239, 200, 154", "198, 134, 82"],
+      dots: ["129, 140, 248", "56, 189, 248", "45, 212, 191"],
+      bubbleFill: ["22, 32, 58", "28, 39, 71", "17, 25, 48"],
+      bubbleStroke: ["129, 140, 248", "56, 189, 248", "45, 212, 191"],
       petalColors: [
-        ["246, 218, 188", "217, 155, 102"],
-        ["232, 186, 142", "168, 107, 62"],
-        ["251, 240, 228", "214, 174, 134"],
-        ["212, 152, 104", "140, 86, 48"]
+        ["199, 210, 254", "129, 140, 248"],
+        ["186, 230, 253", "56, 189, 248"],
+        ["153, 246, 228", "45, 212, 191"],
+        ["221, 214, 254", "167, 139, 250"]
       ],
-      petalVein: "251, 240, 228",
-      line: "217, 155, 102",
+      petalVein: "224, 231, 255",
+      line: "129, 140, 248",
       maxLineAlpha: 0.14
     };
 
@@ -930,4 +930,203 @@ document.addEventListener("DOMContentLoaded", () => {
       requestAnimationFrame(step);
     });
   }
+
+  /* ---------------------------------------------------------
+     9. ALWAYS-VISIBLE RIGHT-BOTTOM AI CHAT BOARD
+     --------------------------------------------------------- */
+  const inPagesDir = /\/pages\/[^/]+$/i.test(window.location.pathname);
+  const pagePrefix = inPagesDir ? "" : "pages/";
+  const homePrefix = inPagesDir ? "../" : "";
+
+  if (!document.getElementById("aiChatDock")) {
+    const dock = document.createElement("div");
+    dock.className = "ai-chat-dock";
+    dock.id = "aiChatDock";
+    dock.innerHTML = `
+      <section class="ai-chat-board" id="aiChatBoard" role="dialog" aria-label="AI Study and Chat Board" hidden>
+        <div class="ai-board-head">
+          <div class="ai-board-title">
+            <span class="ai-board-badge" aria-hidden="true">🤖</span>
+            <div>
+              <strong>AI Chat Board</strong>
+              <small>Study Buddy &amp; Circle Guide • Online</small>
+            </div>
+          </div>
+          <button type="button" class="ai-board-close" id="aiBoardClose" aria-label="Close AI Chat Board">✕</button>
+        </div>
+
+        <div class="ai-board-messages" id="aiBoardMessages" aria-live="polite"></div>
+
+        <div class="ai-board-prompts" id="aiBoardPrompts">
+          <button type="button" class="ai-prompt-chip" data-prompt="Give me a 30s speaking prompt">30s Speaking Prompt</button>
+          <button type="button" class="ai-prompt-chip" data-prompt="Build a 25m study sprint">25m Study Sprint</button>
+          <button type="button" class="ai-prompt-chip" data-prompt="How to beat stage fear?">Beat Stage Fear</button>
+          <button type="button" class="ai-prompt-chip" data-prompt="Which circle fits me?">Find My Circle</button>
+        </div>
+
+        <form class="ai-board-form" id="aiBoardForm">
+          <input type="text" id="aiBoardInput" placeholder="Ask about study sprints, prompts, or circles..." maxlength="180" autocomplete="off" />
+          <button type="submit" class="btn btn-primary btn-sm">Send</button>
+        </form>
+      </section>
+
+      <button type="button" class="ai-chat-fab" id="aiChatFab" aria-expanded="false" aria-controls="aiChatBoard" title="Open AI Chat Board">
+        <span class="ai-chat-fab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            <path d="M8 9h8M8 13h5" />
+          </svg>
+        </span>
+        <span>AI Chat Board</span>
+        <span class="ai-chat-fab-dot" aria-hidden="true"></span>
+      </button>
+    `;
+    body.appendChild(dock);
+  }
+
+  const aiChatFab = document.getElementById("aiChatFab");
+  const aiChatBoard = document.getElementById("aiChatBoard");
+  const aiBoardClose = document.getElementById("aiBoardClose");
+  const aiBoardMessages = document.getElementById("aiBoardMessages");
+  const aiBoardForm = document.getElementById("aiBoardForm");
+  const aiBoardInput = document.getElementById("aiBoardInput");
+  const aiPromptChips = document.querySelectorAll(".ai-prompt-chip");
+
+  const studyPrompts = [
+    "Why is peer accountability often stronger than studying alone for 5 hours?",
+    "Explain one concept you learned this week in 3 crisp sentences.",
+    "Should universities grade communication and teamwork as heavily as exams?",
+    "Pitch a campus problem you would solve in 48 hours with 3 teammates."
+  ];
+  let promptCursor = 0;
+
+  const appendAiMessage = (text, sender = "bot", links = []) => {
+    if (!aiBoardMessages) return;
+    const msg = document.createElement("div");
+    msg.className = `ai-msg ${sender === "user" ? "is-user" : "is-bot"}`;
+    const p = document.createElement("span");
+    p.textContent = text;
+    msg.appendChild(p);
+
+    if (links.length) {
+      const linkRow = document.createElement("div");
+      linkRow.className = "ai-msg-links";
+      links.forEach((item) => {
+        const a = document.createElement("a");
+        a.className = "ai-msg-link";
+        a.href = item.href;
+        if (item.external) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        a.textContent = item.label;
+        linkRow.appendChild(a);
+      });
+      msg.appendChild(linkRow);
+    }
+
+    aiBoardMessages.appendChild(msg);
+    aiBoardMessages.scrollTop = aiBoardMessages.scrollHeight;
+  };
+
+  const getAiReply = (rawQuery) => {
+    const q = rawQuery.toLowerCase();
+    if (q.includes("prompt") || q.includes("topic") || q.includes("30s")) {
+      const topic = studyPrompts[promptCursor % studyPrompts.length];
+      promptCursor += 1;
+      return {
+        text: `Here is your 30s Study & Speaking Prompt: "${topic}" Try structuring your answer as Hook → Example → Takeaway.`,
+        links: [{ label: "Try 30s Booth →", href: `${homePrefix}index.html#experience-hub` }]
+      };
+    }
+    if (q.includes("study") || q.includes("sprint") || q.includes("focus") || q.includes("pomodoro")) {
+      return {
+        text: "Try a 25-5 Study Sprint: 25 mins active recall (no phone), 5 mins summarizing out loud to lock retention. Pair up in Mind Nutrients for weekly hard-skills study circles!",
+        links: [{ label: "Explore Initiatives →", href: `${pagePrefix}initiatives.html` }]
+      };
+    }
+    if (q.includes("fear") || q.includes("fluency") || q.includes("speak") || q.includes("shweta")) {
+      return {
+        text: "Start in Mrs. Shweta Shukla's 100% free 4-person Certified Fluency Coaching batch—small rooms mean zero crowd anxiety and personalized pacing feedback.",
+        links: [
+          { label: "Apply for Coaching ↗", href: "https://forms.gle/SZy3e6jAoV2F4b1NA", external: true },
+          { label: "30s Booth →", href: `${homePrefix}index.html#experience-hub` }
+        ]
+      };
+    }
+    if (q.includes("circle") || q.includes("wellness") || q.includes("fit") || q.includes("join")) {
+      return {
+        text: "Looking for your ideal space? Connect Circle (10–12 peers) is great for safe conversation & friendships, while Blueprint Syndicate & Mind Nutrients fit builders and skill learners.",
+        links: [
+          { label: "Circle Matchmaker →", href: `${homePrefix}index.html#experience-hub` },
+          { label: "Application Portal →", href: `${pagePrefix}contact.html` }
+        ]
+      };
+    }
+    if (q.includes("immersion") || q.includes("delhi") || q.includes("college") || q.includes("budget")) {
+      return {
+        text: "Our New Delhi University Immersion runs 2–7 days for 20+ students (₹3,000/student/day) with live market sprints and leadership debriefs.",
+        links: [{ label: "Open Budget Estimator →", href: `${pagePrefix}immersion.html` }]
+      };
+    }
+    return {
+      text: "I can help you generate a 30s speaking prompt, plan a 25-minute study sprint, or match you to a free InteractUp peer circle. Pick a quick chip below or explore our programs!",
+      links: [
+        { label: "All Initiatives →", href: `${pagePrefix}initiatives.html` },
+        { label: "Member Profile →", href: `${pagePrefix}profile.html` }
+      ]
+    };
+  };
+
+  const setAiBoardOpen = (open) => {
+    if (!aiChatBoard || !aiChatFab) return;
+    aiChatBoard.hidden = !open;
+    aiChatFab.setAttribute("aria-expanded", String(open));
+    if (open) {
+      aiBoardInput?.focus();
+    }
+  };
+
+  if (aiBoardMessages && !aiBoardMessages.children.length) {
+    appendAiMessage(
+      "Hi! Welcome to the InteractUp AI Chat Board. Need a study sprint plan, an impromptu speaking prompt, or help picking a circle?"
+    );
+  }
+
+  aiChatFab?.addEventListener("click", () => {
+    if (!aiChatBoard) return;
+    setAiBoardOpen(aiChatBoard.hidden);
+  });
+
+  aiBoardClose?.addEventListener("click", () => {
+    setAiBoardOpen(false);
+    aiChatFab?.focus();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && aiChatBoard && !aiChatBoard.hidden) {
+      setAiBoardOpen(false);
+      aiChatFab?.focus();
+    }
+  });
+
+  const handleAiUserQuery = (rawText) => {
+    const text = rawText.trim();
+    if (!text) return;
+    appendAiMessage(text, "user");
+    if (aiBoardInput) aiBoardInput.value = "";
+    const reply = getAiReply(text);
+    window.setTimeout(() => appendAiMessage(reply.text, "bot", reply.links), 240);
+  };
+
+  aiBoardForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    handleAiUserQuery(aiBoardInput?.value || "");
+  });
+
+  aiPromptChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      handleAiUserQuery(chip.dataset.prompt || chip.textContent || "");
+    });
+  });
 });

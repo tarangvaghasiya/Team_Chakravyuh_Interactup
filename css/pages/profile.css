@@ -77,17 +77,17 @@
 
 /* Right-Side Member Pass Card */
 .member-pass-card {
-  background: linear-gradient(135deg, #4a2a18 0%, #7c4b2e 55%, #b57e50 100%) !important;
-  border: 1px solid rgba(255, 253, 249, 0.22);
+  background: linear-gradient(135deg, #312e81 0%, #4338ca 55%, #0284c7 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--radius-lg);
   padding: 1.75rem;
-  color: #fffdf9;
-  box-shadow: 0 24px 56px rgba(74, 42, 24, 0.28);
+  color: #ffffff;
+  box-shadow: 0 24px 56px rgba(67, 56, 202, 0.28);
 }
 
 [data-theme="dark"] .member-pass-card {
-  background: linear-gradient(135deg, #2d190e 0%, #4e2d1a 58%, #7a492a 100%) !important;
-  border-color: rgba(239, 200, 154, 0.24);
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 58%, #0f766e 100%) !important;
+  border-color: rgba(129, 140, 248, 0.28);
 }
 
 .member-pass-top {
@@ -95,17 +95,17 @@
   align-items: center;
   gap: 1.1rem;
   padding-bottom: 1.25rem;
-  border-bottom: 1px solid rgba(255, 253, 249, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .profile-avatar-lg {
   width: 78px;
   height: 78px;
   border-radius: 20px;
-  background: #fffdf9;
-  color: #4a2a18;
-  border: 2.5px solid rgba(255, 253, 249, 0.72);
-  box-shadow: 0 12px 26px rgba(27, 15, 7, 0.28);
+  background: #ffffff;
+  color: #312e81;
+  border: 2.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.28);
   display: grid;
   place-items: center;
   font-family: var(--font-display);
@@ -129,27 +129,27 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #f3d4b2;
+  color: #bae6fd;
   margin-bottom: 0.15rem;
 }
 
 .member-pass-meta strong {
   display: block;
   font-size: 1.15rem;
-  color: #fffdf9;
+  color: #ffffff;
 }
 
 .member-pass-meta span {
   font-size: 0.82rem;
-  color: rgba(255, 253, 249, 0.78);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .streak-meter-box {
   margin: 1.25rem 0;
   padding: 1rem 1.1rem;
   border-radius: var(--radius-md);
-  background: rgba(255, 253, 249, 0.12);
-  border: 1px solid rgba(255, 253, 249, 0.16);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .streak-meter-head {
@@ -158,14 +158,14 @@
   align-items: center;
   font-size: 0.84rem;
   font-weight: 600;
-  color: #fffdf9;
+  color: #ffffff;
   margin-bottom: 0.5rem;
 }
 
 .streak-meter-track {
   height: 8px;
   border-radius: 999px;
-  background: rgba(255, 253, 249, 0.22);
+  background: rgba(255, 255, 255, 0.22);
   overflow: hidden;
 }
 
@@ -173,7 +173,7 @@
   height: 100%;
   width: 68%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #f3d4b2 0%, #fffdf9 100%);
+  background: linear-gradient(90deg, #7dd3fc 0%, #ffffff 100%);
 }
 
 .pass-stats-grid {
@@ -183,8 +183,8 @@
 }
 
 .pass-stat {
-  background: rgba(255, 253, 249, 0.12);
-  border: 1px solid rgba(255, 253, 249, 0.16);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-sm);
   padding: 0.85rem 1rem;
 }
@@ -194,12 +194,12 @@
   font-family: var(--font-display);
   font-size: 1.65rem;
   line-height: 1.05;
-  color: #fffdf9;
+  color: #ffffff;
 }
 
 .pass-stat span {
   font-size: 0.78rem;
-  color: rgba(255, 253, 249, 0.82);
+  color: rgba(255, 255, 255, 0.84);
 }
 
 /* Edit Profile Panel */
@@ -250,7 +250,7 @@
   font-weight: 700;
   font-size: 0.88rem;
   cursor: var(--cursor-hover);
-  box-shadow: 0 4px 14px rgba(74, 42, 24, 0.06);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
   transition: transform 0.22s var(--ease), background 0.22s ease, color 0.22s ease;
 }
 
