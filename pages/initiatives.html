@@ -9,18 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600;1,700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("interactup_theme_v2");
-        document.documentElement.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="../css/common.css" />
-  <link rel="stylesheet" href="../css/initiatives.css" />
-  <script src="../js/common.js" defer></script>
-  <script src="../js/initiatives.js" defer></script>
+  <script src="../js/core/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/core/common.css" />
+  <link rel="stylesheet" href="../css/pages/initiatives.css" />
+  <script src="../js/core/common.js" defer></script>
+  <script src="../js/pages/initiatives.js" defer></script>
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -112,14 +105,14 @@
       </div>
     </section>
 
-    <section class="section" style="padding-top: 1rem;" data-section-desc="Programs Directory: Filter & join active circles">
+    <section class="section section-compact-top" data-section-desc="Programs Directory: Filter & join active circles">
       <div class="container">
         <div class="filter-bar reveal reveal-up" role="group" aria-label="Filter initiatives">
-          <button class="filter-pill active" data-filter="all">All Initiatives</button>
-          <button class="filter-pill" data-filter="speaking">Speaking &amp; Debates</button>
-          <button class="filter-pill" data-filter="wellness">Wellness &amp; Arts</button>
-          <button class="filter-pill" data-filter="builders">Startups &amp; Skills</button>
-          <button class="filter-pill" data-filter="professionals">Professionals</button>
+          <button type="button" class="filter-pill active" data-filter="all">All Initiatives</button>
+          <button type="button" class="filter-pill" data-filter="speaking">Speaking &amp; Debates</button>
+          <button type="button" class="filter-pill" data-filter="wellness">Wellness &amp; Arts</button>
+          <button type="button" class="filter-pill" data-filter="builders">Startups &amp; Skills</button>
+          <button type="button" class="filter-pill" data-filter="professionals">Professionals</button>
         </div>
 
         <div class="initiatives-grid" id="initiativesGrid">

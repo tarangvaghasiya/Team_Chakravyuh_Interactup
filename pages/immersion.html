@@ -9,18 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600;1,700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("interactup_theme_v2");
-        document.documentElement.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="../css/common.css" />
-  <link rel="stylesheet" href="../css/immersion.css" />
-  <script src="../js/common.js" defer></script>
-  <script src="../js/immersion.js" defer></script>
+  <script src="../js/core/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/core/common.css" />
+  <link rel="stylesheet" href="../css/pages/immersion.css" />
+  <script src="../js/core/common.js" defer></script>
+  <script src="../js/pages/immersion.js" defer></script>
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -102,7 +95,7 @@
         <p class="subpage-hero-sub hero-anim" style="--delay: 220ms">
           Customizable 2–7 day experiential learning immersions in New Delhi tailored for Management, Engineering, Law, and Liberal Arts cohorts of 20+ students.
         </p>
-        <div class="immersion-highlights hero-anim" style="--delay: 300ms; max-width: 680px;">
+        <div class="immersion-highlights immersion-highlights-hero hero-anim" style="--delay: 300ms;">
           <div class="imm-chip"><strong>2–7 Days</strong><span>Flexible Duration</span></div>
           <div class="imm-chip"><strong>20+ Students</strong><span>Minimum Cohort</span></div>
           <div class="imm-chip"><strong>₹3,000</strong><span>Per Student / Day</span></div>

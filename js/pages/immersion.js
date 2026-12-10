@@ -1,4 +1,6 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   /* ---------------------------------------------------------
      14. UNIVERSITY IMMERSION INVESTMENT CALCULATOR (ANIMATED ROLL)
      --------------------------------------------------------- */
@@ -21,6 +23,10 @@
 
     if (!calcTotal) return;
     if (!animate || reducedMotion) {
+      if (calcAnimFrame) {
+        cancelAnimationFrame(calcAnimFrame);
+        calcAnimFrame = null;
+      }
       displayedTotal = targetTotal;
       calcTotal.textContent = `₹${targetTotal.toLocaleString("en-IN")}`;
       return;
@@ -36,7 +42,11 @@
       const eased = 1 - Math.pow(1 - p, 3);
       displayedTotal = Math.round(startVal + (targetTotal - startVal) * eased);
       calcTotal.textContent = `₹${displayedTotal.toLocaleString("en-IN")}`;
-      if (p < 1) calcAnimFrame = requestAnimationFrame(stepTotal);
+      if (p < 1) {
+        calcAnimFrame = requestAnimationFrame(stepTotal);
+      } else {
+        calcAnimFrame = null;
+      }
     };
     calcAnimFrame = requestAnimationFrame(stepTotal);
   };

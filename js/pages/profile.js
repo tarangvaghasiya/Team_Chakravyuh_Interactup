@@ -25,13 +25,55 @@ document.addEventListener("DOMContentLoaded", () => {
     linkedin: "https://lnkd.in/dD9iUi76"
   };
 
+  let toastTimer = null;
   const showToast = (msg) => {
     if (!profileToast) return;
+    if (toastTimer) clearTimeout(toastTimer);
     profileToast.textContent = msg;
     profileToast.hidden = false;
-    window.setTimeout(() => {
+    toastTimer = window.setTimeout(() => {
       profileToast.hidden = true;
+      toastTimer = null;
     }, 2400);
+  };
+
+  const copyToClipboard = async (text) => {
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const copied = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return copied;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const sanitizeExternalUrl = (raw, fallback) => {
+    const val = (raw || "").trim();
+    if (!val) return fallback;
+    const withProto = /^https?:\/\//i.test(val) ? val : /^[a-z0-9.-]+\.[a-z]{2,}/i.test(val) ? `https://${val}` : "";
+    if (!withProto) return fallback;
+    try {
+      const parsed = new URL(withProto);
+      return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : fallback;
+    } catch (e) {
+      return fallback;
+    }
   };
 
   const getInitials = (name) =>
@@ -45,13 +87,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const applyProfileData = (data) => {
     if (!data) return;
     if (profName && data.name) profName.textContent = data.name;
-    if (profAvatar && data.name && !profAvatar.querySelector("img")) {
+    const avatarImg = profAvatar?.querySelector("img");
+    if (avatarImg && data.name) {
+      avatarImg.alt = data.name;
+    } else if (profAvatar && data.name && !avatarImg) {
       profAvatar.textContent = getInitials(data.name);
     }
     if (profHeadline && data.headline) profHeadline.textContent = data.headline;
     if (profLocation && data.college) profLocation.textContent = data.college;
     if (profBio && data.bio) profBio.textContent = data.bio;
-    if (profLinkedInLink && data.linkedin) profLinkedInLink.href = data.linkedin;
+    if (profLinkedInLink && data.linkedin) {
+      profLinkedInLink.href = sanitizeExternalUrl(data.linkedin, defaultProfile.linkedin);
+    }
   };
 
   if (profName) {
@@ -94,7 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
         headline: document.getElementById("editHeadline")?.value.trim() || defaultProfile.headline,
         college: document.getElementById("editCollege")?.value.trim() || defaultProfile.college,
         bio: document.getElementById("editBio")?.value.trim() || defaultProfile.bio,
-        linkedin: document.getElementById("editLinkedIn")?.value.trim() || defaultProfile.linkedin
+        linkedin: sanitizeExternalUrl(document.getElementById("editLinkedIn")?.value, defaultProfile.linkedin)
       };
       applyProfileData(nextData);
       try {
@@ -105,9 +152,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  shareProfileBtn?.addEventListener("click", () => {
-    navigator.clipboard?.writeText(window.location.href).catch(() => {});
-    showToast("Profile link copied to clipboard ✓");
+  shareProfileBtn?.addEventListener("click", async () => {
+    const ok = await copyToClipboard(window.location.href);
+    showToast(ok ? "Profile link copied to clipboard ✓" : "Copy unavailable in this browser");
   });
 
   /* Dashboard Tabs */
@@ -129,12 +176,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* Copy Certificate IDs */
   document.querySelectorAll(".copy-cert-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       const certId = btn.dataset.cert || "";
       if (!certId) return;
-      navigator.clipboard?.writeText(certId).catch(() => {});
-      const prev = btn.textContent;
-      btn.textContent = "Copied ✓";
+      const ok = await copyToClipboard(certId);
+      const prev = btn.dataset.origLabel || btn.textContent;
+      btn.dataset.origLabel = prev;
+      btn.textContent = ok ? "Copied ✓" : "Copy failed";
       window.setTimeout(() => {
         btn.textContent = prev;
       }, 1500);

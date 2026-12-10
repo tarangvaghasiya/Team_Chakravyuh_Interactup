@@ -9,18 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600;1,700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("interactup_theme_v2");
-        document.documentElement.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="../css/common.css" />
-  <link rel="stylesheet" href="../css/about.css" />
-  <script src="../js/common.js" defer></script>
-  <script src="../js/about.js" defer></script>
+  <script src="../js/core/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/core/common.css" />
+  <link rel="stylesheet" href="../css/pages/about.css" />
+  <script src="../js/core/common.js" defer></script>
+  <script src="../js/pages/about.js" defer></script>
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -189,11 +182,11 @@
 
     <section class="section" data-section-desc="Next Step: Explore initiatives or partner with us">
       <div class="container">
-        <div class="sub-card spotlight-card reveal reveal-scale" style="text-align:center; padding: clamp(2rem, 5vw, 3.5rem);">
+        <div class="sub-card spotlight-card reveal reveal-scale cta-panel">
           <span class="eyebrow">Ready to Start?</span>
           <h2>Find Your Place in the <span class="serif-italic gradient-text">Community</span></h2>
-          <p style="max-width:56ch; margin-inline:auto;">Whether you want to conquer stage fear, join a Connect Circle, or volunteer with the National Core Committee, your first step takes 60 seconds.</p>
-          <div class="hero-cta-group" style="justify-content:center; margin-top:1.5rem;">
+          <p class="cta-panel-copy">Whether you want to conquer stage fear, join a Connect Circle, or volunteer with the National Core Committee, your first step takes 60 seconds.</p>
+          <div class="hero-cta-group cta-panel-actions">
             <a href="initiatives.html" class="btn btn-primary btn-lg">Explore Initiatives →</a>
             <a href="contact.html" class="btn btn-glass btn-lg">Apply or Partner</a>
           </div>

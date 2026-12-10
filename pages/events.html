@@ -9,18 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600;1,700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("interactup_theme_v2");
-        document.documentElement.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="../css/common.css" />
-  <link rel="stylesheet" href="../css/events.css" />
-  <script src="../js/common.js" defer></script>
-  <script src="../js/events.js" defer></script>
+  <script src="../js/core/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/core/common.css" />
+  <link rel="stylesheet" href="../css/pages/events.css" />
+  <script src="../js/core/common.js" defer></script>
+  <script src="../js/pages/events.js" defer></script>
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -112,7 +105,7 @@
       </div>
     </section>
 
-    <section class="section" style="padding-top: 1rem;" data-section-desc="Flagship Arenas: Signal, Launchpad & Hackathons">
+    <section class="section section-compact-top" data-section-desc="Flagship Arenas: Signal, Launchpad & Hackathons">
       <div class="container">
         <div class="section-head reveal reveal-up">
           <span class="eyebrow">National Competitions</span>

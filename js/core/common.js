@@ -3,21 +3,32 @@ document.addEventListener("DOMContentLoaded", () => {
   const body = document.body;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Guarantee visibility immediately on pages without the entrance overlay */
+  if (!document.getElementById("entranceOverlay")) {
+    body.classList.add("is-entered");
+  }
+
   /* ---------------------------------------------------------
      1. THEME TOGGLE (DEFAULT LIGHT: BROWN / LIGHT BROWN / WHITE)
      --------------------------------------------------------- */
   const themeToggle = document.getElementById("themeToggle");
-  const savedTheme = localStorage.getItem("interactup_theme_v2");
-  if (savedTheme === "light" || savedTheme === "dark") {
-    html.setAttribute("data-theme", savedTheme);
-  } else {
-    html.setAttribute("data-theme", "light");
+  try {
+    const savedTheme = localStorage.getItem("interactup_theme_v2");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      html.setAttribute("data-theme", savedTheme);
+    } else {
+      html.setAttribute("data-theme", "light");
+    }
+  } catch (e) {
+    if (!html.getAttribute("data-theme")) html.setAttribute("data-theme", "light");
   }
 
   themeToggle?.addEventListener("click", () => {
     const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
     html.setAttribute("data-theme", next);
-    localStorage.setItem("interactup_theme_v2", next);
+    try {
+      localStorage.setItem("interactup_theme_v2", next);
+    } catch (e) {}
     themeToggle.classList.remove("is-switching");
     void themeToggle.offsetWidth;
     themeToggle.classList.add("is-switching");
@@ -46,19 +57,23 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* ---------------------------------------------------------
-
      4. INTERACTIVE CHAT-THEMED LIVING BACKGROUND CANVAS
      --------------------------------------------------------- */
   const bgCanvas = document.getElementById("bgCanvas");
-  if (bgCanvas && !reducedMotion) {
-    const ctx = bgCanvas.getContext("2d");
+  const ctx = bgCanvas && !reducedMotion ? bgCanvas.getContext("2d") : null;
+  if (bgCanvas && ctx && !reducedMotion) {
     const pointer = { x: -9999, y: -9999, active: false };
     let width = 0;
     let height = 0;
+    let dpr = 1;
     let nodes = [];
     let chatBubbles = [];
     let petals = [];
     let animId = null;
+    let resizeTimer = null;
+    let lastDrawTime = 0;
+    let cachedTheme = null;
+    let cachedPetalSprites = [];
 
     const createScene = () => {
       const nodeCount = Math.min(34, Math.max(16, Math.floor((width * height) / 38000)));
@@ -111,93 +126,133 @@ document.addEventListener("DOMContentLoaded", () => {
       }));
     };
 
-    const resizeCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      bgCanvas.width = Math.floor(width * dpr);
-      bgCanvas.height = Math.floor(height * dpr);
-      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      createScene();
+    const resizeCanvas = (preserveScene = false) => {
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      if (!nextW || !nextH) return;
+      const prevW = width;
+      const prevH = height;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = nextW;
+      height = nextH;
+      bgCanvas.width = Math.ceil(width * dpr);
+      bgCanvas.height = Math.ceil(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (preserveScene && prevW > 0 && prevH > 0 && nodes.length) {
+        const sx = width / prevW;
+        const sy = height / prevH;
+        nodes.forEach((p) => { p.x *= sx; p.y *= sy; });
+        chatBubbles.forEach((b) => { b.x *= sx; b.y *= sy; });
+        petals.forEach((pt) => { pt.x *= sx; pt.y *= sy; });
+      } else {
+        createScene();
+      }
     };
 
-    window.addEventListener("resize", resizeCanvas, { passive: true });
+    window.addEventListener("resize", () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => resizeCanvas(true), 120);
+    }, { passive: true });
     window.addEventListener("mousemove", (e) => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.active = true;
     }, { passive: true });
-    window.addEventListener("mouseleave", () => {
+    document.documentElement.addEventListener("mouseleave", () => {
+      pointer.active = false;
+    }, { passive: true });
+    window.addEventListener("blur", () => {
       pointer.active = false;
     }, { passive: true });
 
-    const getPalette = () => {
-      const isLight = html.getAttribute("data-theme") === "light";
-      if (isLight) {
-        return {
-          dots: ["107, 62, 38", "156, 107, 67", "198, 156, 114"],
-          bubbleFill: ["255, 253, 249", "245, 232, 217", "232, 206, 179"],
-          bubbleStroke: ["135, 88, 56", "166, 117, 75", "107, 62, 38"],
-          petalColors: [
-            ["248, 234, 218", "215, 184, 153"],
-            ["236, 204, 174", "184, 134, 92"],
-            ["255, 249, 242", "226, 196, 166"],
-            ["218, 176, 139", "146, 98, 62"]
-          ],
-          petalVein: "135, 88, 56",
-          line: "156, 107, 67",
-          maxLineAlpha: 0.14
-        };
-      }
-      return {
-        dots: ["217, 155, 102", "239, 200, 154", "176, 116, 73"],
-        bubbleFill: ["36, 22, 14", "46, 29, 19", "28, 17, 11"],
-        bubbleStroke: ["217, 155, 102", "239, 200, 154", "198, 134, 82"],
-        petalColors: [
-          ["246, 218, 188", "217, 155, 102"],
-          ["232, 186, 142", "168, 107, 62"],
-          ["251, 240, 228", "214, 174, 134"],
-          ["212, 152, 104", "140, 86, 48"]
-        ],
-        petalVein: "251, 240, 228",
-        line: "217, 155, 102",
-        maxLineAlpha: 0.14
-      };
+    const lightPalette = {
+      dots: ["107, 62, 38", "156, 107, 67", "198, 156, 114"],
+      bubbleFill: ["255, 253, 249", "245, 232, 217", "232, 206, 179"],
+      bubbleStroke: ["135, 88, 56", "166, 117, 75", "107, 62, 38"],
+      petalColors: [
+        ["248, 234, 218", "215, 184, 153"],
+        ["236, 204, 174", "184, 134, 92"],
+        ["255, 249, 242", "226, 196, 166"],
+        ["218, 176, 139", "146, 98, 62"]
+      ],
+      petalVein: "135, 88, 56",
+      line: "156, 107, 67",
+      maxLineAlpha: 0.14
     };
 
-    const drawPetal = (pt, palette) => {
+    const darkPalette = {
+      dots: ["217, 155, 102", "239, 200, 154", "176, 116, 73"],
+      bubbleFill: ["36, 22, 14", "46, 29, 19", "28, 17, 11"],
+      bubbleStroke: ["217, 155, 102", "239, 200, 154", "198, 134, 82"],
+      petalColors: [
+        ["246, 218, 188", "217, 155, 102"],
+        ["232, 186, 142", "168, 107, 62"],
+        ["251, 240, 228", "214, 174, 134"],
+        ["212, 152, 104", "140, 86, 48"]
+      ],
+      petalVein: "251, 240, 228",
+      line: "217, 155, 102",
+      maxLineAlpha: 0.14
+    };
+
+    const buildPetalSprite = (cTop, cBot, veinRgb) => {
+      const size = 40;
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext?.("2d");
+      if (!octx || !octx.createLinearGradient) return null;
+      const r = 16;
+      octx.translate(size / 2, size / 2);
+      const g = octx.createLinearGradient(0, -r, 0, r);
+      g.addColorStop(0, `rgb(${cTop})`);
+      g.addColorStop(1, `rgb(${cBot})`);
+
+      octx.beginPath();
+      octx.moveTo(0, -r);
+      octx.bezierCurveTo(r * 0.92, -r * 0.55, r * 0.85, r * 0.65, 0, r);
+      octx.bezierCurveTo(-r * 0.85, r * 0.65, -r * 0.92, -r * 0.55, 0, -r);
+      octx.closePath();
+      octx.fillStyle = g;
+      octx.fill();
+
+      octx.strokeStyle = `rgba(${veinRgb}, 0.35)`;
+      octx.lineWidth = 1;
+      octx.stroke();
+
+      octx.beginPath();
+      octx.moveTo(0, -r * 0.65);
+      octx.quadraticCurveTo(r * 0.1, 0, 0, r * 0.72);
+      octx.stroke();
+      return off;
+    };
+
+    const getPalette = () => {
+      const themeKey = html.getAttribute("data-theme") === "light" ? "light" : "dark";
+      const palette = themeKey === "light" ? lightPalette : darkPalette;
+      if (cachedTheme !== themeKey) {
+        cachedTheme = themeKey;
+        cachedPetalSprites = palette.petalColors.map(([cTop, cBot]) =>
+          buildPetalSprite(cTop, cBot, palette.petalVein)
+        );
+      }
+      return palette;
+    };
+
+    const drawPetal = (pt) => {
+      const sprite = cachedPetalSprites[pt.tone];
+      if (!sprite) return;
       const s = pt.size;
       const flutterScale = 0.42 + 0.58 * Math.abs(Math.cos(pt.flutterPhase));
-      const [cTop, cBot] = palette.petalColors[pt.tone];
+      const drawW = (s * 2.5);
+      const drawH = drawW * flutterScale;
 
       ctx.save();
       ctx.translate(pt.x, pt.y);
       ctx.rotate(pt.rot);
-      ctx.scale(1, flutterScale);
-
-      const grad = ctx.createLinearGradient(0, -s, 0, s);
-      grad.addColorStop(0, `rgba(${cTop}, ${pt.alpha})`);
-      grad.addColorStop(1, `rgba(${cBot}, ${(pt.alpha * 0.92).toFixed(3)})`);
-
-      ctx.beginPath();
-      ctx.moveTo(0, -s);
-      ctx.bezierCurveTo(s * 0.92, -s * 0.55, s * 0.85, s * 0.65, 0, s);
-      ctx.bezierCurveTo(-s * 0.85, s * 0.65, -s * 0.92, -s * 0.55, 0, -s);
-      ctx.closePath();
-
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      ctx.strokeStyle = `rgba(${palette.petalVein}, ${(pt.alpha * 0.35).toFixed(3)})`;
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-
-      // Delicate central petal vein
-      ctx.beginPath();
-      ctx.moveTo(0, -s * 0.65);
-      ctx.quadraticCurveTo(s * 0.1, 0, 0, s * 0.72);
-      ctx.stroke();
-
+      ctx.globalAlpha = pt.alpha;
+      ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
       ctx.restore();
     };
 
@@ -279,22 +334,42 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const drawBg = (time = 0) => {
-      if (!ctx) return;
-      ctx.clearRect(0, 0, width, height);
+      if (document.hidden || !width || !height) {
+        animId = null;
+        return;
+      }
+      animId = requestAnimationFrame(drawBg);
+
+      // Cap background canvas at ~55fps so 120Hz/144Hz monitors don't overdraw
+      if (lastDrawTime && time - lastDrawTime < 18) return;
+      const dt = lastDrawTime ? Math.min((time - lastDrawTime) / 16.667, 2.5) : 1;
+      lastDrawTime = time;
+
+      // Clear full physical backing buffer to prevent edge ghost trails on fractional DPI
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
       const palette = getPalette();
+      const nodeLinkDistSq = 130 * 130;
+      const nodePullDistSq = 140 * 140;
+      const bubblePushDistSq = 160 * 160;
+      const bubbleArcDistSq = 220 * 220;
+      const petalBreezeDistSq = 130 * 130;
 
       // 1. Subtle connection nodes
       for (let i = 0; i < nodes.length; i++) {
         const p = nodes[i];
-        p.x += p.vx;
-        p.y += p.vy;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
 
         if (pointer.active) {
           const dx = pointer.x - p.x;
           const dy = pointer.y - p.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 140 && dist > 1) {
-            const pull = (1 - dist / 140) * 0.012;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < nodePullDistSq && distSq > 1) {
+            const dist = Math.sqrt(distSq);
+            const pull = (1 - dist / 140) * 0.012 * dt;
             p.x += dx * pull;
             p.y += dy * pull;
           }
@@ -312,13 +387,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         for (let j = i + 1; j < nodes.length; j++) {
           const q = nodes[j];
-          const dist = Math.hypot(p.x - q.x, p.y - q.y);
-          if (dist < 130) {
-            const lineAlpha = (1 - dist / 130) * palette.maxLineAlpha;
+          const dx = p.x - q.x;
+          const dy = p.y - q.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < nodeLinkDistSq) {
+            const lineAlpha = (1 - Math.sqrt(distSq) / 130) * palette.maxLineAlpha;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = `rgba(${palette.line}, ${lineAlpha})`;
+            ctx.strokeStyle = `rgba(${palette.line}, ${lineAlpha.toFixed(3)})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -328,18 +405,19 @@ document.addEventListener("DOMContentLoaded", () => {
       // 2. Floating chat bubbles & curved reply arcs
       for (let i = 0; i < chatBubbles.length; i++) {
         const b = chatBubbles[i];
-        b.swayPhase += b.swaySpeed;
-        b.x += b.vx + Math.sin(b.swayPhase) * 0.16;
-        b.y += b.vy;
+        b.swayPhase += b.swaySpeed * dt;
+        b.x += (b.vx + Math.sin(b.swayPhase) * 0.16) * dt;
+        b.y += b.vy * dt;
 
         if (pointer.active) {
           const bx = b.x + b.w / 2;
           const by = b.y + b.h / 2;
           const dx = bx - pointer.x;
           const dy = by - pointer.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 160 && dist > 1) {
-            const push = (1 - dist / 160) * 0.65;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < bubblePushDistSq && distSq > 1) {
+            const dist = Math.sqrt(distSq);
+            const push = (1 - dist / 160) * 0.65 * dt;
             b.x += (dx / dist) * push;
             b.y += (dy / dist) * push;
           }
@@ -352,19 +430,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
         for (let j = i + 1; j < chatBubbles.length; j++) {
           const other = chatBubbles[j];
-          const dist = Math.hypot(
-            (b.x + b.w / 2) - (other.x + other.w / 2),
-            (b.y + b.h / 2) - (other.y + other.h / 2)
-          );
-          if (dist < 220) {
-            const arcAlpha = (1 - dist / 220) * (palette.maxLineAlpha * 1.15);
+          const bCx = b.x + b.w / 2;
+          const bCy = b.y + b.h / 2;
+          const oCx = other.x + other.w / 2;
+          const oCy = other.y + other.h / 2;
+          const dx = bCx - oCx;
+          const dy = bCy - oCy;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < bubbleArcDistSq) {
+            const arcAlpha = (1 - Math.sqrt(distSq) / 220) * (palette.maxLineAlpha * 1.15);
             ctx.save();
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
-            const mx = (b.x + b.w / 2 + other.x + other.w / 2) / 2;
-            const my = (b.y + b.h / 2 + other.y + other.h / 2) / 2 - 22;
-            ctx.moveTo(b.x + b.w / 2, b.y + b.h / 2);
-            ctx.quadraticCurveTo(mx, my, other.x + other.w / 2, other.y + other.h / 2);
+            ctx.moveTo(bCx, bCy);
+            ctx.quadraticCurveTo((bCx + oCx) / 2, (bCy + oCy) / 2 - 22, oCx, oCy);
             ctx.strokeStyle = `rgba(${palette.line}, ${arcAlpha.toFixed(3)})`;
             ctx.lineWidth = 1;
             ctx.stroke();
@@ -378,18 +457,19 @@ document.addEventListener("DOMContentLoaded", () => {
       // 3. Falling fluttering flower petals
       for (let i = 0; i < petals.length; i++) {
         const pt = petals[i];
-        pt.swayPhase += pt.swaySpeed;
-        pt.flutterPhase += pt.flutterSpeed;
-        pt.rot += pt.rotSpeed;
-        pt.x += pt.vx + Math.sin(pt.swayPhase) * 0.48;
-        pt.y += pt.vy;
+        pt.swayPhase += pt.swaySpeed * dt;
+        pt.flutterPhase += pt.flutterSpeed * dt;
+        pt.rot += pt.rotSpeed * dt;
+        pt.x += (pt.vx + Math.sin(pt.swayPhase) * 0.48) * dt;
+        pt.y += pt.vy * dt;
 
         if (pointer.active) {
           const dx = pt.x - pointer.x;
           const dy = pt.y - pointer.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 130 && dist > 1) {
-            const breeze = (1 - dist / 130) * 1.1;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < petalBreezeDistSq && distSq > 1) {
+            const dist = Math.sqrt(distSq);
+            const breeze = (1 - dist / 130) * 1.1 * dt;
             pt.x += (dx / dist) * breeze;
             pt.y += (dy / dist) * breeze * 0.35;
           }
@@ -402,20 +482,22 @@ document.addEventListener("DOMContentLoaded", () => {
         if (pt.x < -24) pt.x = width + 20;
         if (pt.x > width + 24) pt.x = -20;
 
-        drawPetal(pt, palette);
+        drawPetal(pt);
       }
-
-      animId = requestAnimationFrame(drawBg);
     };
 
-    resizeCanvas();
-    animId = requestAnimationFrame(drawBg);
+    resizeCanvas(false);
+    if (!document.hidden) {
+      animId = requestAnimationFrame(drawBg);
+    }
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && animId) {
         cancelAnimationFrame(animId);
         animId = null;
+        lastDrawTime = 0;
       } else if (!document.hidden && !animId) {
+        lastDrawTime = 0;
         animId = requestAnimationFrame(drawBg);
       }
     });
@@ -435,6 +517,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   menuToggle?.addEventListener("click", () => {
+    if (!mobileDrawer) return;
     const isOpen = mobileDrawer.classList.toggle("open");
     menuToggle.classList.toggle("active", isOpen);
     menuToggle.setAttribute("aria-expanded", String(isOpen));
@@ -445,6 +528,19 @@ document.addEventListener("DOMContentLoaded", () => {
     link.addEventListener("click", closeDrawer);
   });
 
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && mobileDrawer?.classList.contains("open")) {
+      closeDrawer();
+      menuToggle?.focus();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 1040 && mobileDrawer?.classList.contains("open")) {
+      closeDrawer();
+    }
+  }, { passive: true });
+
   /* ---------------------------------------------------------
      6. SCROLL PROGRESS, PARALLAX ORBS, CHAPTER RAIL & REVEAL
      --------------------------------------------------------- */
@@ -452,43 +548,76 @@ document.addEventListener("DOMContentLoaded", () => {
   const navbar = document.getElementById("navbar");
   const backToTopBtn = document.getElementById("backToTopBtn");
   const chapterDots = document.querySelectorAll(".chapter-dot");
-  const navLinks = document.querySelectorAll(".nav-links a");
-  const orbs = document.querySelectorAll(".orb");
+  const navHashLinks = Array.from(document.querySelectorAll(".nav-links a")).filter((link) => {
+    const href = link.getAttribute("href") || "";
+    return href.startsWith("#");
+  });
   const trackedSections = ["top", "pillars", "experience-hub", "conversations", "initiatives", "journey", "immersion", "portal", "faq"]
     .map((id) => document.getElementById(id))
     .filter(Boolean);
+
+  let cachedDocHeight = 0;
+  let cachedWinHeight = window.innerHeight;
+  let sectionOffsets = [];
+  const refreshScrollMetrics = () => {
+    cachedWinHeight = window.innerHeight;
+    cachedDocHeight = Math.max(0, document.documentElement.scrollHeight - cachedWinHeight);
+    sectionOffsets = trackedSections.map((sec) => ({ id: sec.id, top: sec.offsetTop }));
+  };
+  refreshScrollMetrics();
+  window.addEventListener("resize", refreshScrollMetrics, { passive: true });
+  window.addEventListener("load", refreshScrollMetrics, { passive: true });
+
+  const revealEls = Array.from(document.querySelectorAll(".reveal"));
+  let pendingRevealCount = revealEls.length;
+  let revealObserver = null;
+
+  const revealVisibleInViewport = () => {
+    if (!pendingRevealCount) return;
+    const triggerBottom = window.innerHeight + 80;
+    let remaining = 0;
+    for (let i = 0; i < revealEls.length; i++) {
+      const el = revealEls[i];
+      if (el.classList.contains("is-visible")) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= triggerBottom) {
+        el.classList.add("is-visible");
+        revealObserver?.unobserve(el);
+      } else {
+        remaining += 1;
+      }
+    }
+    pendingRevealCount = remaining;
+  };
 
   let scrollTicking = false;
   const updateOnScroll = () => {
     scrollTicking = false;
     const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+    if (!cachedDocHeight) {
+      cachedDocHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+    const pct = cachedDocHeight > 0 ? Math.min(1, Math.max(0, scrollTop / cachedDocHeight)) : 0;
 
-    if (scrollProgress) scrollProgress.style.width = `${pct}%`;
+    if (scrollProgress) scrollProgress.style.transform = `scaleX(${pct.toFixed(4)})`;
     if (navbar) navbar.classList.toggle("is-scrolled", scrollTop > 24);
     if (backToTopBtn) backToTopBtn.classList.toggle("is-visible", scrollTop > 520);
 
-    if (!reducedMotion) {
-      orbs.forEach((orb, idx) => {
-        const speed = (idx % 2 === 0 ? 1 : -1) * (0.04 + idx * 0.015);
-        orb.style.setProperty("--py", `${Math.round(scrollTop * speed)}px`);
-      });
-    }
-
     let currentId = "top";
-    const probe = scrollTop + window.innerHeight * 0.36;
-    trackedSections.forEach((sec) => {
-      if (sec.offsetTop <= probe) currentId = sec.id;
-    });
+    const probe = scrollTop + cachedWinHeight * 0.36;
+    for (let i = 0; i < sectionOffsets.length; i++) {
+      if (sectionOffsets[i].top <= probe) currentId = sectionOffsets[i].id;
+    }
 
     chapterDots.forEach((dot) => {
       dot.classList.toggle("active", dot.dataset.section === currentId);
     });
-    navLinks.forEach((link) => {
+    navHashLinks.forEach((link) => {
       const href = link.getAttribute("href");
       link.classList.toggle("active", href === `#${currentId}`);
     });
+
+    revealVisibleInViewport();
   };
 
   window.addEventListener("scroll", () => {
@@ -503,9 +632,8 @@ document.addEventListener("DOMContentLoaded", () => {
     window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
   });
 
-  const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && !reducedMotion) {
-    const revealObserver = new IntersectionObserver(
+    revealObserver = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
@@ -514,11 +642,14 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px 40px 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px 80px 0px" }
     );
     revealEls.forEach((el) => revealObserver.observe(el));
+    revealVisibleInViewport();
+    window.addEventListener("hashchange", () => requestAnimationFrame(revealVisibleInViewport), { passive: true });
   } else {
     revealEls.forEach((el) => el.classList.add("is-visible"));
+    pendingRevealCount = 0;
   }
 
   /* ---------------------------------------------------------
@@ -526,27 +657,42 @@ document.addEventListener("DOMContentLoaded", () => {
      --------------------------------------------------------- */
   const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   document.querySelectorAll(".spotlight-card").forEach((card) => {
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      card.style.setProperty("--mx", `${x}px`);
-      card.style.setProperty("--my", `${y}px`);
+    let tiltRaf = null;
+    let lastX = 0;
+    let lastY = 0;
 
-      if (supportsHover && !reducedMotion && card.classList.contains("tilt-card")) {
-        const px = (x / rect.width - 0.5) * 2;
-        const py = (y / rect.height - 0.5) * 2;
-        card.classList.add("is-tilting");
-        card.style.transform = `perspective(900px) rotateX(${(-py * 3.5).toFixed(2)}deg) rotateY(${(px * 4).toFixed(2)}deg) translateY(-4px)`;
-      }
-    });
+    card.addEventListener("mousemove", (e) => {
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (tiltRaf) return;
+      tiltRaf = requestAnimationFrame(() => {
+        tiltRaf = null;
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = lastX - rect.left;
+        const y = lastY - rect.top;
+        card.style.setProperty("--mx", `${x.toFixed(1)}px`);
+        card.style.setProperty("--my", `${y.toFixed(1)}px`);
+
+        if (supportsHover && !reducedMotion && card.classList.contains("tilt-card")) {
+          const px = (x / rect.width - 0.5) * 2;
+          const py = (y / rect.height - 0.5) * 2;
+          card.classList.add("is-tilting");
+          card.style.transform = `perspective(900px) rotateX(${(-py * 3.5).toFixed(2)}deg) rotateY(${(px * 4).toFixed(2)}deg) translateY(-4px)`;
+        }
+      });
+    }, { passive: true });
 
     card.addEventListener("mouseleave", () => {
+      if (tiltRaf) {
+        cancelAnimationFrame(tiltRaf);
+        tiltRaf = null;
+      }
       if (card.classList.contains("tilt-card")) {
         card.classList.remove("is-tilting");
         card.style.transform = "";
       }
-    });
+    }, { passive: true });
   });
 
   /* ---------------------------------------------------------
@@ -559,25 +705,43 @@ document.addEventListener("DOMContentLoaded", () => {
     el.dataset.magneticBound = "1";
 
     const strength = Number(el.dataset.strength || (el.matches(".nav-links a, .footer-links a") ? 0.35 : 0.28));
-    const maxShift = el.matches(".nav-links a, .footer-links a") ? 7 : 11;
+    const maxShift = el.matches(".nav-links a, .footer-links a") ? 6 : 9;
+    let magRaf = null;
+    let lastX = 0;
+    let lastY = 0;
 
     el.addEventListener("mousemove", (e) => {
-      const rect = el.getBoundingClientRect();
-      const relX = e.clientX - (rect.left + rect.width / 2);
-      const relY = e.clientY - (rect.top + rect.height / 2);
-      const dx = Math.max(-maxShift, Math.min(maxShift, relX * strength));
-      const dy = Math.max(-maxShift, Math.min(maxShift, relY * strength));
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (magRaf) return;
+      magRaf = requestAnimationFrame(() => {
+        magRaf = null;
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const curX = parseFloat(el.style.getPropertyValue("--mag-x")) || 0;
+        const curY = parseFloat(el.style.getPropertyValue("--mag-y")) || 0;
+        const baseCenterX = rect.left - curX + rect.width / 2;
+        const baseCenterY = rect.top - curY + rect.height / 2;
+        const relX = lastX - baseCenterX;
+        const relY = lastY - baseCenterY;
+        const dx = Math.max(-maxShift, Math.min(maxShift, relX * strength));
+        const dy = Math.max(-maxShift, Math.min(maxShift, relY * strength));
 
-      el.classList.add("is-magnetized");
-      el.style.setProperty("--mag-x", `${dx.toFixed(2)}px`);
-      el.style.setProperty("--mag-y", `${dy.toFixed(2)}px`);
-    });
+        el.classList.add("is-magnetized");
+        el.style.setProperty("--mag-x", `${dx.toFixed(2)}px`);
+        el.style.setProperty("--mag-y", `${dy.toFixed(2)}px`);
+      });
+    }, { passive: true });
 
     el.addEventListener("mouseleave", () => {
+      if (magRaf) {
+        cancelAnimationFrame(magRaf);
+        magRaf = null;
+      }
       el.classList.remove("is-magnetized");
       el.style.setProperty("--mag-x", "0px");
       el.style.setProperty("--mag-y", "0px");
-    });
+    }, { passive: true });
   };
 
   if (supportsHover && !reducedMotion) {
@@ -609,28 +773,54 @@ document.addEventListener("DOMContentLoaded", () => {
     const registerCards = () => {
       document.querySelectorAll(magneticCardSelector).forEach((card) => {
         if (!cardStates.has(card)) {
-          cardStates.set(card, { x: 0, y: 0 });
+          cardStates.set(card, { x: 0, y: 0, near: false });
         }
       });
     };
     registerCards();
 
     const stepMagneticCards = () => {
+      cardRafId = null;
+      if (document.hidden) return;
+
       let anyMoving = false;
       const vh = window.innerHeight;
+      const batch = [];
 
+      // Phase 1: Batch all layout reads before any DOM writes
       cardStates.forEach((state, card) => {
         if (card.classList.contains("is-hidden")) return;
         const rect = card.getBoundingClientRect();
-        if (rect.bottom < -PROXIMITY_RADIUS || rect.top > vh + PROXIMITY_RADIUS) {
+        if (!rect.width || !rect.height) return;
+        batch.push({ state, card, rect });
+      });
+
+      // Phase 2: Compute targets and apply minimal DOM writes
+      for (let i = 0; i < batch.length; i++) {
+        const { state, card, rect } = batch[i];
+        const baseLeft = rect.left - state.x;
+        const baseTop = rect.top - state.y;
+        const baseRight = baseLeft + rect.width;
+        const baseBottom = baseTop + rect.height;
+
+        if (baseBottom < -PROXIMITY_RADIUS || baseTop > vh + PROXIMITY_RADIUS) {
+          if (state.near) {
+            state.near = false;
+            card.classList.remove("is-near-pointer");
+          }
           if (Math.abs(state.x) > 0.05 || Math.abs(state.y) > 0.05) {
             state.x *= 0.8;
             state.y *= 0.8;
             card.style.setProperty("--card-mag-x", `${state.x.toFixed(2)}px`);
             card.style.setProperty("--card-mag-y", `${state.y.toFixed(2)}px`);
             anyMoving = true;
+          } else if (state.x !== 0 || state.y !== 0) {
+            state.x = 0;
+            state.y = 0;
+            card.style.setProperty("--card-mag-x", "0px");
+            card.style.setProperty("--card-mag-y", "0px");
           }
-          return;
+          continue;
         }
 
         let targetX = 0;
@@ -638,46 +828,65 @@ document.addEventListener("DOMContentLoaded", () => {
         let near = false;
 
         if (pointerPos.active) {
-          const dxEdge = Math.max(rect.left - pointerPos.x, 0, pointerPos.x - rect.right);
-          const dyEdge = Math.max(rect.top - pointerPos.y, 0, pointerPos.y - rect.bottom);
+          const dxEdge = Math.max(baseLeft - pointerPos.x, 0, pointerPos.x - baseRight);
+          const dyEdge = Math.max(baseTop - pointerPos.y, 0, pointerPos.y - baseBottom);
           const edgeDist = Math.hypot(dxEdge, dyEdge);
 
           if (edgeDist < PROXIMITY_RADIUS) {
             near = true;
             const influence = Math.pow(1 - edgeDist / PROXIMITY_RADIUS, 1.25);
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-            const rawX = ((pointerPos.x - cx) / Math.max(rect.width / 2, 1)) * 13 * influence;
-            const rawY = ((pointerPos.y - cy) / Math.max(rect.height / 2, 1)) * 11 * influence;
-            targetX = Math.max(-14, Math.min(14, rawX));
-            targetY = Math.max(-12, Math.min(12, rawY));
-
-            card.style.setProperty("--mx", `${(pointerPos.x - rect.left).toFixed(1)}px`);
-            card.style.setProperty("--my", `${(pointerPos.y - rect.top).toFixed(1)}px`);
+            const cx = baseLeft + rect.width / 2;
+            const cy = baseTop + rect.height / 2;
+            const rawX = ((pointerPos.x - cx) / Math.max(rect.width / 2, 1)) * 8 * influence;
+            const rawY = ((pointerPos.y - cy) / Math.max(rect.height / 2, 1)) * 7 * influence;
+            targetX = Math.max(-9, Math.min(9, rawX));
+            targetY = Math.max(-8, Math.min(8, rawY));
           }
         }
 
-        card.classList.toggle("is-near-pointer", near);
+        if (state.near !== near) {
+          state.near = near;
+          card.classList.toggle("is-near-pointer", near);
+        }
 
+        const prevX = state.x;
+        const prevY = state.y;
         state.x += (targetX - state.x) * 0.14;
         state.y += (targetY - state.y) * 0.14;
 
-        if (Math.abs(state.x) > 0.04 || Math.abs(state.y) > 0.04 || Math.abs(targetX) > 0.04 || Math.abs(targetY) > 0.04) {
-          card.style.setProperty("--card-mag-x", `${state.x.toFixed(2)}px`);
-          card.style.setProperty("--card-mag-y", `${state.y.toFixed(2)}px`);
-          anyMoving = true;
-        } else if (state.x !== 0 || state.y !== 0) {
-          state.x = 0;
-          state.y = 0;
-          card.style.setProperty("--card-mag-x", "0px");
-          card.style.setProperty("--card-mag-y", "0px");
-        }
-      });
+        const settled =
+          Math.abs(state.x - targetX) < 0.04 &&
+          Math.abs(state.y - targetY) < 0.04 &&
+          Math.abs(targetX) < 0.04 &&
+          Math.abs(targetY) < 0.04;
 
-      if (anyMoving || pointerPos.active) {
+        if (settled) {
+          if (prevX !== 0 || prevY !== 0) {
+            state.x = 0;
+            state.y = 0;
+            card.style.setProperty("--card-mag-x", "0px");
+            card.style.setProperty("--card-mag-y", "0px");
+          }
+        } else {
+          const moved = Math.abs(state.x - prevX) > 0.01 || Math.abs(state.y - prevY) > 0.01;
+          if (moved) {
+            card.style.setProperty("--card-mag-x", `${state.x.toFixed(2)}px`);
+            card.style.setProperty("--card-mag-y", `${state.y.toFixed(2)}px`);
+          }
+          if (Math.abs(state.x - targetX) >= 0.04 || Math.abs(state.y - targetY) >= 0.04) {
+            anyMoving = true;
+          }
+        }
+      }
+
+      if (anyMoving) {
         cardRafId = requestAnimationFrame(stepMagneticCards);
-      } else {
-        cardRafId = null;
+      }
+    };
+
+    const wakeMagneticCards = () => {
+      if (!cardRafId && !document.hidden) {
+        cardRafId = requestAnimationFrame(stepMagneticCards);
       }
     };
 
@@ -685,16 +894,26 @@ document.addEventListener("DOMContentLoaded", () => {
       pointerPos.x = e.clientX;
       pointerPos.y = e.clientY;
       pointerPos.active = true;
-      if (!cardRafId) cardRafId = requestAnimationFrame(stepMagneticCards);
+      wakeMagneticCards();
     }, { passive: true });
 
-    window.addEventListener("mouseleave", () => {
-      pointerPos.active = false;
-      if (!cardRafId) cardRafId = requestAnimationFrame(stepMagneticCards);
+    window.addEventListener("scroll", () => {
+      if (pointerPos.active) wakeMagneticCards();
     }, { passive: true });
+
+    const clearPointer = () => {
+      if (!pointerPos.active) return;
+      pointerPos.active = false;
+      wakeMagneticCards();
+    };
+    document.documentElement.addEventListener("mouseleave", clearPointer, { passive: true });
+    window.addEventListener("blur", clearPointer, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearPointer();
+    });
   }
 
-  /* Auto-enter & run counters on pages without the entrance overlay */
+  /* Run counters on pages without the entrance overlay */
   if (!document.getElementById("entranceOverlay")) {
     body.classList.add("is-entered");
     document.querySelectorAll(".count-up").forEach((el) => {

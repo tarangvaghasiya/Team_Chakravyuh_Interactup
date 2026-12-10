@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
   const body = document.body;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* ---------------------------------------------------------
@@ -28,7 +28,6 @@
   };
 
   /* ---------------------------------------------------------
-  /* ---------------------------------------------------------
      3. UNIQUE SIGNATURE ENTRANCE OVERLAY
      --------------------------------------------------------- */
   const entranceOverlay = document.getElementById("entranceOverlay");
@@ -38,11 +37,17 @@
 
   let entranceFinished = false;
   let entranceRaf = null;
+  let entranceTimers = [];
 
   const finishEntrance = (instant = false) => {
     if (entranceFinished) return;
     entranceFinished = true;
-    if (entranceRaf) cancelAnimationFrame(entranceRaf);
+    if (entranceRaf) {
+      cancelAnimationFrame(entranceRaf);
+      entranceRaf = null;
+    }
+    entranceTimers.forEach((id) => clearTimeout(id));
+    entranceTimers = [];
 
     if (entranceProgressFill) entranceProgressFill.style.width = "100%";
     if (entrancePercent) entrancePercent.textContent = "100%";
@@ -59,13 +64,22 @@
     }
 
     entranceOverlay.classList.add("is-leaving");
-    window.setTimeout(() => {
+    const doneTimer = window.setTimeout(() => {
       entranceOverlay.classList.add("is-done");
-    }, 1150);
+    }, 1200);
+    entranceTimers.push(doneTimer);
   };
 
-  if (!entranceOverlay || reducedMotion) {
+  const hasSectionHash = Boolean(window.location.hash && window.location.hash !== "#top");
+
+  if (!entranceOverlay || reducedMotion || hasSectionHash) {
     finishEntrance(true);
+    if (hasSectionHash) {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target) {
+        requestAnimationFrame(() => target.scrollIntoView({ behavior: "auto" }));
+      }
+    }
   } else {
     body.classList.add("is-locking-scroll");
     const duration = 1850;
@@ -73,7 +87,7 @@
 
     const tickEntrance = (now) => {
       if (entranceFinished) return;
-      const elapsed = now - startTime;
+      const elapsed = Math.max(0, now - startTime);
       const raw = Math.min(elapsed / duration, 1);
       const eased = 1 - Math.pow(1 - raw, 2.5);
       const pct = Math.round(eased * 100);
@@ -84,40 +98,68 @@
       if (raw < 1) {
         entranceRaf = requestAnimationFrame(tickEntrance);
       } else {
-        window.setTimeout(() => finishEntrance(false), 180);
+        entranceTimers.push(window.setTimeout(() => finishEntrance(false), 180));
       }
     };
 
     entranceRaf = requestAnimationFrame(tickEntrance);
     skipEntranceBtn?.addEventListener("click", () => finishEntrance(false));
-    window.setTimeout(() => finishEntrance(false), 2900);
+    entranceTimers.push(window.setTimeout(() => finishEntrance(false), 2900));
   }
 
-  /* ---------------------------------------------------------
-  /* ---------------------------------------------------------
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      body.classList.remove("is-locking-scroll");
+      body.classList.add("is-entered");
+      entranceOverlay?.classList.add("is-done");
+      finishEntrance(true);
+    }
+  });
 
+  /* ---------------------------------------------------------
      8. HERO SHOWCASE DECK AUTO-ROTATION
      --------------------------------------------------------- */
   const slides = document.querySelectorAll(".deck-slide");
   const dots = document.querySelectorAll(".deck-dot");
   let currentSlide = 0;
+  let deckTimer = null;
 
   const showSlide = (idx) => {
-    slides.forEach((s, i) => s.classList.toggle("active", i === idx));
-    dots.forEach((d, i) => d.classList.toggle("active", i === idx));
-    currentSlide = idx;
+    if (!slides.length) return;
+    const safeIdx = ((idx % slides.length) + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle("active", i === safeIdx));
+    dots.forEach((d, i) => d.classList.toggle("active", i === safeIdx));
+    currentSlide = safeIdx;
+  };
+
+  const stopDeckTimer = () => {
+    if (deckTimer) {
+      clearInterval(deckTimer);
+      deckTimer = null;
+    }
+  };
+
+  const startDeckTimer = () => {
+    stopDeckTimer();
+    if (slides.length <= 1 || reducedMotion || document.hidden) return;
+    deckTimer = setInterval(() => showSlide(currentSlide + 1), 4800);
   };
 
   dots.forEach((dot) => {
-    dot.addEventListener("click", () => showSlide(Number(dot.dataset.slide)));
+    dot.addEventListener("click", () => {
+      showSlide(Number(dot.dataset.slide || 0));
+      startDeckTimer();
+    });
   });
 
-  let deckTimer = setInterval(() => showSlide((currentSlide + 1) % slides.length), 4800);
   const deckCard = document.querySelector(".deck-card");
-  deckCard?.addEventListener("mouseenter", () => clearInterval(deckTimer));
-  deckCard?.addEventListener("mouseleave", () => {
-    deckTimer = setInterval(() => showSlide((currentSlide + 1) % slides.length), 4800);
+  deckCard?.addEventListener("mouseenter", stopDeckTimer);
+  deckCard?.addEventListener("mouseleave", startDeckTimer);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopDeckTimer();
+    else startDeckTimer();
   });
+  startDeckTimer();
 
   /* ---------------------------------------------------------
   /* ---------------------------------------------------------
@@ -165,8 +207,14 @@
   let timeLeft = 30;
 
   const stopBoothIntervals = () => {
-    clearInterval(boothInterval);
-    clearInterval(waveInterval);
+    if (boothInterval) {
+      clearInterval(boothInterval);
+      boothInterval = null;
+    }
+    if (waveInterval) {
+      clearInterval(waveInterval);
+      waveInterval = null;
+    }
     boothStage?.classList.remove("is-running");
     waveBars.forEach((bar) => (bar.style.height = "8px"));
   };
@@ -190,9 +238,10 @@
   boothStartBtn?.addEventListener("click", () => {
     stopBoothIntervals();
     timeLeft = 30;
-    boothStartBtn.disabled = true;
-    boothResetBtn.hidden = true;
-    boothResult.hidden = true;
+    const endTime = Date.now() + 30000;
+    if (boothStartBtn) boothStartBtn.disabled = true;
+    if (boothResetBtn) boothResetBtn.hidden = true;
+    if (boothResult) boothResult.hidden = true;
     boothStage?.classList.add("is-running");
 
     const randomTopic = topics[Math.floor(Math.random() * topics.length)];
@@ -200,21 +249,23 @@
     if (boothTimerEl) boothTimerEl.textContent = "30s";
     if (timerRing) timerRing.style.strokeDashoffset = "0";
 
-    waveInterval = setInterval(() => {
-      waveBars.forEach((bar) => {
-        bar.style.height = `${Math.floor(8 + Math.random() * 26)}px`;
-      });
-    }, 110);
+    if (!reducedMotion) {
+      waveInterval = setInterval(() => {
+        waveBars.forEach((bar) => {
+          bar.style.height = `${Math.floor(8 + Math.random() * 26)}px`;
+        });
+      }, 110);
+    }
 
     boothInterval = setInterval(() => {
-      timeLeft -= 1;
+      timeLeft = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
       if (boothTimerEl) boothTimerEl.textContent = `${timeLeft}s`;
       if (timerRing) {
         const offset = RING_LEN * ((30 - timeLeft) / 30);
         timerRing.style.strokeDashoffset = String(offset);
       }
       if (timeLeft <= 0) finishBooth();
-    }, 1000);
+    }, 250);
   });
 
   boothResetBtn?.addEventListener("click", () => {
@@ -223,9 +274,9 @@
     if (boothTimerEl) boothTimerEl.textContent = "30s";
     if (timerRing) timerRing.style.strokeDashoffset = "0";
     if (boothTopic) boothTopic.textContent = 'Press "Start 30s Challenge" to generate your topic...';
-    boothResult.hidden = true;
-    boothResetBtn.hidden = true;
-    boothStartBtn.disabled = false;
+    if (boothResult) boothResult.hidden = true;
+    if (boothResetBtn) boothResetBtn.hidden = true;
+    if (boothStartBtn) boothStartBtn.disabled = false;
   });
 
   /* ---------------------------------------------------------
@@ -308,26 +359,38 @@
   const matchQuestionArea = document.getElementById("matchQuestionArea");
   const matchResultArea = document.getElementById("matchResultArea");
 
+  const resolveMatchKey = () => {
+    const profile = matchChoices[0];
+    const goal = matchChoices[1];
+    const format = matchChoices[2];
+
+    if (goal === "network") {
+      if (recommendations[profile]) return profile;
+      return "corp";
+    }
+    if (recommendations[goal]) return goal;
+    if (format === "circle") return "wellness";
+    if (format === "coaching" || format === "stage") return "speaking";
+    if (format === "chapter") return recommendations[profile] ? profile : "mba";
+    if (recommendations[profile]) return profile;
+    return "speaking";
+  };
+
   const renderMatchStep = () => {
     if (!matchQuestionArea || !matchResultArea) return;
     if (matchStep >= questions.length) {
-      const key =
-        recommendations[matchChoices[1]]
-          ? matchChoices[1]
-          : recommendations[matchChoices[0]]
-          ? matchChoices[0]
-          : "speaking";
+      const key = resolveMatchKey();
       const rec = recommendations[key];
       matchQuestionArea.hidden = true;
       matchResultArea.hidden = false;
-      matchStepLabel.textContent = "Your Ideal Circle Match";
-      matchProgress.style.width = "100%";
+      if (matchStepLabel) matchStepLabel.textContent = "Your Ideal Circle Match";
+      if (matchProgress) matchProgress.style.width = "100%";
       matchResultArea.innerHTML = `
         <div class="match-result-card">
           <span class="slide-tag tag-mint">Recommended For You</span>
-          <h3 style="margin-top:0.75rem">${rec.title}</h3>
+          <h3 class="match-result-title">${rec.title}</h3>
           <p>${rec.desc}</p>
-          <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+          <div class="match-result-actions">
             <a href="${rec.url}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Apply / Join Now ↗</a>
             <button type="button" class="btn btn-glass" id="retakeMatchBtn">Retake Matchmaker</button>
           </div>
@@ -344,8 +407,8 @@
     }
 
     const current = questions[matchStep];
-    matchStepLabel.textContent = `Step ${matchStep + 1} of ${questions.length}`;
-    matchProgress.style.width = `${((matchStep + 1) / questions.length) * 100}%`;
+    if (matchStepLabel) matchStepLabel.textContent = `Step ${matchStep + 1} of ${questions.length}`;
+    if (matchProgress) matchProgress.style.width = `${((matchStep + 1) / questions.length) * 100}%`;
     matchQuestionArea.innerHTML = `
       <h3>${current.q}</h3>
       <div class="match-options">
@@ -473,6 +536,10 @@
 
     if (!calcTotal) return;
     if (!animate || reducedMotion) {
+      if (calcAnimFrame) {
+        cancelAnimationFrame(calcAnimFrame);
+        calcAnimFrame = null;
+      }
       displayedTotal = targetTotal;
       calcTotal.textContent = `₹${targetTotal.toLocaleString("en-IN")}`;
       return;
@@ -488,7 +555,11 @@
       const eased = 1 - Math.pow(1 - p, 3);
       displayedTotal = Math.round(startVal + (targetTotal - startVal) * eased);
       calcTotal.textContent = `₹${displayedTotal.toLocaleString("en-IN")}`;
-      if (p < 1) calcAnimFrame = requestAnimationFrame(stepTotal);
+      if (p < 1) {
+        calcAnimFrame = requestAnimationFrame(stepTotal);
+      } else {
+        calcAnimFrame = null;
+      }
     };
     calcAnimFrame = requestAnimationFrame(stepTotal);
   };
@@ -631,16 +702,19 @@
 
     const replyChannelKey = activeChannelKey;
     window.setTimeout(() => {
-      if (activeChannelKey !== replyChannelKey) return;
-      const reply = currentChannel.botReply;
+      const targetChannel = loungeChannels[replyChannelKey];
+      if (!targetChannel) return;
+      const reply = targetChannel.botReply;
       const botMsg = {
         author: reply.author,
         initial: reply.initial,
         time: "Just now",
         text: reply.text
       };
-      currentChannel.messages.push(botMsg);
-      appendChatMessage(botMsg);
+      targetChannel.messages.push(botMsg);
+      if (activeChannelKey === replyChannelKey) {
+        appendChatMessage(botMsg);
+      }
     }, 850);
   };
 

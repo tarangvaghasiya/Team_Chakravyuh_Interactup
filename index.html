@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
@@ -9,22 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600;1,700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("interactup_theme_v2");
-        if (saved === "light" || saved === "dark") {
-          document.documentElement.setAttribute("data-theme", saved);
-        } else {
-          document.documentElement.setAttribute("data-theme", "light");
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="css/common.css" />
-  <link rel="stylesheet" href="css/home.css" />
-  <script src="js/common.js" defer></script>
-  <script src="js/home.js" defer></script>
+  <script src="js/core/theme-init.js"></script>
+  <link rel="stylesheet" href="css/core/common.css" />
+  <link rel="stylesheet" href="css/pages/home.css" />
+  <script src="js/core/common.js" defer></script>
+  <script src="js/pages/home.js" defer></script>
 </head>
 <body>
   <!-- Unique Signature Entrance Preloader -->
@@ -223,10 +212,10 @@
             <div class="deck-header">
               <span class="deck-live-badge"><span class="pulse-dot"></span> Live Ecosystem</span>
               <div class="deck-dots" role="tablist" aria-label="Hero showcase slides">
-                <button class="deck-dot active" data-slide="0" aria-label="Slide 1"></button>
-                <button class="deck-dot" data-slide="1" aria-label="Slide 2"></button>
-                <button class="deck-dot" data-slide="2" aria-label="Slide 3"></button>
-                <button class="deck-dot" data-slide="3" aria-label="Slide 4"></button>
+                <button type="button" class="deck-dot active" data-slide="0" aria-label="Slide 1"></button>
+                <button type="button" class="deck-dot" data-slide="1" aria-label="Slide 2"></button>
+                <button type="button" class="deck-dot" data-slide="2" aria-label="Slide 3"></button>
+                <button type="button" class="deck-dot" data-slide="3" aria-label="Slide 4"></button>
               </div>
             </div>
 
@@ -345,13 +334,13 @@
 
         <div class="hub-shell reveal reveal-scale">
           <div class="hub-tabs" role="tablist" aria-label="Interactive InteractUp Tools">
-            <button class="hub-tab active" role="tab" aria-selected="true" data-tab="booth">
+            <button type="button" class="hub-tab active" role="tab" aria-selected="true" data-tab="booth">
               <span>🎙️</span> 30s Speaker Booth
             </button>
-            <button class="hub-tab" role="tab" aria-selected="false" data-tab="matchmaker">
+            <button type="button" class="hub-tab" role="tab" aria-selected="false" data-tab="matchmaker">
               <span>🧭</span> Circle Matchmaker
             </button>
-            <button class="hub-tab" role="tab" aria-selected="false" data-tab="streak">
+            <button type="button" class="hub-tab" role="tab" aria-selected="false" data-tab="streak">
               <span>🏆</span> Streak Arena
             </button>
           </div>
@@ -558,11 +547,11 @@
         </div>
 
         <div class="filter-bar reveal reveal-up" role="group" aria-label="Filter initiatives">
-          <button class="filter-pill active" data-filter="all">All Initiatives</button>
-          <button class="filter-pill" data-filter="speaking">Speaking &amp; Debates</button>
-          <button class="filter-pill" data-filter="wellness">Wellness &amp; Arts</button>
-          <button class="filter-pill" data-filter="builders">Startups &amp; Skills</button>
-          <button class="filter-pill" data-filter="professionals">Professionals</button>
+          <button type="button" class="filter-pill active" data-filter="all">All Initiatives</button>
+          <button type="button" class="filter-pill" data-filter="speaking">Speaking &amp; Debates</button>
+          <button type="button" class="filter-pill" data-filter="wellness">Wellness &amp; Arts</button>
+          <button type="button" class="filter-pill" data-filter="builders">Startups &amp; Skills</button>
+          <button type="button" class="filter-pill" data-filter="professionals">Professionals</button>
         </div>
 
         <div class="initiatives-grid" id="initiativesGrid">

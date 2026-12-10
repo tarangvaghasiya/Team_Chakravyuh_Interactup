@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
   /* ---------------------------------------------------------
      18. CONTACT INQUIRY FORM (CONTACT PAGE)
      --------------------------------------------------------- */
@@ -15,7 +15,14 @@
 
     if (contactFeedback) {
       contactFeedback.hidden = false;
-      contactFeedback.innerHTML = `Ready to send! <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline; font-weight:700;">Click here if WhatsApp didn't open automatically ↗</a>`;
+      contactFeedback.textContent = "Ready to send! ";
+      const link = document.createElement("a");
+      link.href = waUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "contact-wa-fallback";
+      link.textContent = "Click here if WhatsApp didn't open automatically ↗";
+      contactFeedback.appendChild(link);
     }
     window.open(waUrl, "_blank", "noopener,noreferrer");
     contactInquiryForm.reset();
