@@ -23,7 +23,8 @@ InteractUp is a static multi-page web application for a student-led leadership, 
 │       ├── events.css          # Events & gallery styles
 │       ├── immersion.css       # University Immersion styles
 │       ├── initiatives.css     # Initiatives directory styles
-│       └── profile.css         # Member profile dashboard styles
+│       ├── profile.css         # Member profile dashboard styles
+│       └── study-planner.css   # Study planner timer & task board styles
 ├── js/
 │   ├── core/
 │   │   ├── theme-init.js       # Early theme initialization (light/dark)
@@ -35,14 +36,16 @@ InteractUp is a static multi-page web application for a student-led leadership, 
 │       ├── events.js           # Events page entry script
 │       ├── immersion.js        # Immersion cohort budget calculator
 │       ├── initiatives.js      # Initiatives category filter
-│       └── profile.js          # Profile editor, tabs, clipboard & weekly goals persistence
+│       ├── profile.js          # Profile editor, tabs, clipboard & weekly goals persistence
+│       └── study-planner.js    # Pomodoro timer, task board & weekly workload map
 └── pages/
     ├── about.html
     ├── contact.html
     ├── events.html
     ├── immersion.html
     ├── initiatives.html
-    └── profile.html
+    ├── profile.html
+    └── study-planner.html
 ```
 
 ## Running Locally

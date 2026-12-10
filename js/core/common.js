@@ -167,32 +167,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }, { passive: true });
 
     const lightPalette = {
-      dots: ["79, 70, 229", "2, 132, 199", "13, 148, 136"],
-      bubbleFill: ["255, 255, 255", "238, 242, 255", "224, 242, 254"],
-      bubbleStroke: ["79, 70, 229", "2, 132, 199", "13, 148, 136"],
+      dots: ["5, 150, 105", "13, 148, 136", "217, 119, 6"],
+      bubbleFill: ["255, 255, 255", "236, 253, 245", "240, 253, 250"],
+      bubbleStroke: ["5, 150, 105", "13, 148, 136", "217, 119, 6"],
       petalColors: [
-        ["224, 231, 255", "165, 180, 252"],
-        ["224, 242, 254", "125, 211, 252"],
+        ["209, 250, 229", "110, 231, 183"],
         ["204, 251, 241", "94, 234, 212"],
-        ["237, 233, 254", "196, 181, 253"]
+        ["254, 243, 199", "252, 211, 77"],
+        ["224, 242, 254", "125, 211, 252"]
       ],
-      petalVein: "67, 56, 202",
-      line: "79, 70, 229",
+      petalVein: "4, 120, 87",
+      line: "5, 150, 105",
       maxLineAlpha: 0.13
     };
 
     const darkPalette = {
-      dots: ["129, 140, 248", "56, 189, 248", "45, 212, 191"],
-      bubbleFill: ["22, 32, 58", "28, 39, 71", "17, 25, 48"],
-      bubbleStroke: ["129, 140, 248", "56, 189, 248", "45, 212, 191"],
+      dots: ["52, 211, 153", "45, 212, 191", "251, 191, 36"],
+      bubbleFill: ["16, 38, 34", "13, 31, 28", "14, 42, 38"],
+      bubbleStroke: ["52, 211, 153", "45, 212, 191", "251, 191, 36"],
       petalColors: [
-        ["199, 210, 254", "129, 140, 248"],
-        ["186, 230, 253", "56, 189, 248"],
+        ["167, 243, 208", "52, 211, 153"],
         ["153, 246, 228", "45, 212, 191"],
-        ["221, 214, 254", "167, 139, 250"]
+        ["253, 230, 138", "245, 158, 11"],
+        ["186, 230, 253", "56, 189, 248"]
       ],
-      petalVein: "224, 231, 255",
-      line: "129, 140, 248",
+      petalVein: "236, 253, 245",
+      line: "52, 211, 153",
       maxLineAlpha: 0.14
     };
 
@@ -536,7 +536,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   window.addEventListener("resize", () => {
-    if (window.innerWidth > 1040 && mobileDrawer?.classList.contains("open")) {
+    if (window.innerWidth > 1120 && mobileDrawer?.classList.contains("open")) {
       closeDrawer();
     }
   }, { passive: true });
@@ -1039,10 +1039,13 @@ document.addEventListener("DOMContentLoaded", () => {
         links: [{ label: "Try 30s Booth →", href: `${homePrefix}index.html#experience-hub` }]
       };
     }
-    if (q.includes("study") || q.includes("sprint") || q.includes("focus") || q.includes("pomodoro")) {
+    if (q.includes("study") || q.includes("sprint") || q.includes("focus") || q.includes("pomodoro") || q.includes("plan")) {
       return {
-        text: "Try a 25-5 Study Sprint: 25 mins active recall (no phone), 5 mins summarizing out loud to lock retention. Pair up in Mind Nutrients for weekly hard-skills study circles!",
-        links: [{ label: "Explore Initiatives →", href: `${pagePrefix}initiatives.html` }]
+        text: "Try a 25-5 Study Sprint: 25 mins active recall (no phone), 5 mins summarizing out loud. Open our interactive Study Planner to run the live Pomodoro timer and organize your daily subjects!",
+        links: [
+          { label: "Open Study Planner →", href: `${pagePrefix}study-planner.html` },
+          { label: "Explore Initiatives →", href: `${pagePrefix}initiatives.html` }
+        ]
       };
     }
     if (q.includes("fear") || q.includes("fluency") || q.includes("speak") || q.includes("shweta")) {
@@ -1070,10 +1073,10 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     }
     return {
-      text: "I can help you generate a 30s speaking prompt, plan a 25-minute study sprint, or match you to a free InteractUp peer circle. Pick a quick chip below or explore our programs!",
+      text: "I can help you generate a 30s speaking prompt, plan a 25-minute study sprint in the Study Planner, or match you to a free InteractUp peer circle.",
       links: [
-        { label: "All Initiatives →", href: `${pagePrefix}initiatives.html` },
-        { label: "Member Profile →", href: `${pagePrefix}profile.html` }
+        { label: "Study Planner →", href: `${pagePrefix}study-planner.html` },
+        { label: "All Initiatives →", href: `${pagePrefix}initiatives.html` }
       ]
     };
   };
